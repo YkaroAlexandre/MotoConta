@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
+import { MoonIcon, SunIcon } from './icons'
 import type { Theme } from './theme'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -97,20 +98,20 @@ export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?
 }
 
 export function ThemeSwitch({ theme, onSelect }: { theme: Theme; onSelect: (t: Theme) => void }) {
-  const base = 'px-3 py-2 text-xs font-semibold transition-colors'
+  const base = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-colors'
   return (
     <div className="flex shrink-0 overflow-hidden rounded-xl border border-slate-700">
       <button
         onClick={() => onSelect('dark')}
         className={`${base} ${theme === 'dark' ? 'bg-slate-700 text-slate-100' : 'text-slate-500'}`}
       >
-        🌙 Escuro
+        <MoonIcon className="h-3.5 w-3.5" /> Escuro
       </button>
       <button
         onClick={() => onSelect('light')}
         className={`${base} ${theme === 'light' ? 'bg-slate-700 text-slate-100' : 'text-slate-500'}`}
       >
-        ☀️ Claro
+        <SunIcon className="h-3.5 w-3.5" /> Claro
       </button>
     </div>
   )

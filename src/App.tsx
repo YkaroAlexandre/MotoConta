@@ -8,6 +8,7 @@ import Reports from './pages/Reports'
 import Runs from './pages/Runs'
 import Savings from './pages/Savings'
 import Settings from './pages/Settings'
+import { MoonIcon, SunIcon } from './icons'
 import { applyTheme, getTheme, type Theme } from './theme'
 
 export type Page =
@@ -84,11 +85,15 @@ export default function App() {
         {isTab ? (
           <button
             onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="w-16 text-left text-lg text-slate-400 active:text-slate-200"
+            className="w-16 text-left text-slate-400 active:text-slate-200"
             aria-label="Alternar tema claro/escuro"
-            title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+            title={theme === 'dark' ? 'Modo escuro — toque para o claro' : 'Modo claro — toque para o escuro'}
           >
-            {theme === 'dark' ? '☀️' : '🌙'}
+            {theme === 'light' ? (
+              <SunIcon className="h-5 w-5" />
+            ) : (
+              <MoonIcon className="h-5 w-5" />
+            )}
           </button>
         ) : (
           <button onClick={back} className="w-16 text-left text-sm text-slate-400 active:text-slate-200">

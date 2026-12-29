@@ -18,7 +18,7 @@ funciona **sem internet** e os dados ficam salvos **no próprio aparelho**
 - 🎯 **Margem real por km** — informe o preço da gasolina e a média km/L da moto (+ manutenção por km)
   e veja quanto REALMENTE sobra por km rodado
 - ⬇️ **Backup** — exporta e restaura todos os dados em um arquivo JSON
-- 🌗 **Tema claro e escuro** — alterne no botão ☀️/🌙 do topo (a preferência fica salva no aparelho)
+- 🌗 **Tema claro e escuro** — alterne no botão de sol/lua do topo (a preferência fica salva no aparelho)
 
 ## Como usar no celular
 
