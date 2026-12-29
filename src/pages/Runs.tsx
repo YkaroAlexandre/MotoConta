@@ -1,0 +1,181 @@
+import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db'
+import type { Run } from '../types'
+import { Button, Card, Empty, Field, Input } from '../ui'
+import { dateLabel, fmtMoney, fmtNum, parseMoney, runKm, todayKey, weekdayLabel } from '../utils'
+
+export default function Runs() {
+  const runs = useLiveQuery(() => db.runs.orderBy('date').reverse().toArray(), []) ?? []
+
+  const [date, setDate] = useState(todayKey())
+  const [gain, setGain] = useState('')
+  const [kmStart, setKmStart] = useState('')
+  const [kmEnd, setKmEnd] = useState('')
+  const [note, setNote] = useState('')
+  const [editId, setEditId] = useState<number | null>(null)
+
+  const kmStartV = kmStart.trim() === '' ? undefined : parseMoney(kmStart)
+  const kmEndV = kmEnd.trim() === '' ? undefined : parseMoney(kmEnd)
+  const invalidKm = kmStartV != null && kmEndV != null && kmEndV < kmStartV
+  const dist = !invalidKm && kmStartV != null && kmEndV != null ? kmEndV - kmStartV : 0
+  const previewPerKm = dist > 0 ? parseMoney(gain) / dist : 0
+
+  const reset = () => {
+    setDate(todayKey())
+    setGain('')
+    setKmStart('')
+    setKmEnd('')
+    setNote('')
+    setEditId(null)
+  }
+
+  const save = async () => {
+    const g = parseMoney(gain)
+    if (invalidKm) return
+    if (g <= 0 && dist <= 0) return
+    const data: Run = { date, gain: g, note: note.trim() || undefined }
+    if (kmStartV != null) data.kmStart = kmStartV
+    if (kmEndV != null) data.kmEnd = kmEndV
+    if (editId != null) await db.runs.update(editId, data)
+    else await db.runs.add(data)
+    reset()
+  }
+
+  const startEdit = (r: Run) => {
+    if (r.id == null) return
+    setEditId(r.id)
+    setDate(r.date)
+    setGain(String(r.gain))
+    setKmStart(r.kmStart != null ? String(r.kmStart) : '')
+    setKmEnd(r.kmEnd != null ? String(r.kmEnd) : '')
+    setNote(r.note ?? '')
+    window.scrollTo(0, 0)
+  }
+
+  const remove = async (id?: number) => {
+    if (id == null || !confirm('Excluir esta rodada?')) return
+    await db.runs.delete(id)
+    if (editId === id) reset()
+  }
+
+  return (
+    <>
+      <Card className="space-y-3">
+        <h2 className="text-sm font-bold text-slate-300">{editId != null ? 'Editar rodada' : 'Nova rodada'}</h2>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Data">
+            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </Field>
+          <Field label="Ganho (R$)">
+            <Input
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              placeholder="0,00"
+              value={gain}
+              onChange={(e) => setGain(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Km inicial (odômetro)">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min="0"
+              placeholder="ex.: 45210"
+              value={kmStart}
+              onChange={(e) => setKmStart(e.target.value)}
+            />
+          </Field>
+          <Field label="Km final (odômetro)">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min="0"
+              placeholder="ex.: 45242"
+              value={kmEnd}
+              onChange={(e) => setKmEnd(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <Field label="Observação (opcional)">
+          <Input placeholder="ex.: centro, app 99" value={note} onChange={(e) => setNote(e.target.value)} />
+        </Field>
+
+        {invalidKm && <div className="text-xs text-red-400">O km final precisa ser maior que o km inicial.</div>}
+        {dist > 0 && (
+          <div className="text-xs text-slate-400">
+            Rodou <b className="text-slate-100">{fmtNum(dist, 1)} km</b>
+            {previewPerKm > 0 && (
+              <>
+                {' '}· R$/km: <b className="text-emerald-400">{fmtMoney(previewPerKm)}</b>
+              </>
+            )}
+          </div>
+        )}
+
+        <div className="flex gap-2">
+          <Button onClick={save} disabled={invalidKm} className="flex-1">
+            {editId != null ? 'Salvar alterações' : 'Salvar rodada'}
+          </Button>
+          {editId != null && (
+            <Button variant="ghost" onClick={reset}>
+              Cancelar
+            </Button>
+          )}
+        </div>
+      </Card>
+
+      <h2 className="px-1 text-sm font-bold text-slate-300">Histórico</h2>
+      {runs.length === 0 ? (
+        <Empty text="Nenhuma rodada registrada ainda. Bora trabalhar! 🏍️" />
+      ) : (
+        <Card className="divide-y divide-slate-800 p-0">
+          {runs.map((r) => {
+            const d = runKm(r)
+            return (
+              <div key={r.id} className="flex items-center gap-3 px-4 py-3">
+                <button className="min-w-0 flex-1 text-left" onClick={() => startEdit(r)}>
+                  <div className="text-sm font-semibold text-slate-200">
+                    {dateLabel(r.date)}{' '}
+                    <span className="text-xs font-normal text-slate-500">({weekdayLabel(r.date)})</span>
+                  </div>
+                  <div className="truncate text-xs text-slate-500">
+                    {d > 0 ? (
+                      <>
+                        {fmtNum(d, 1)} km · {fmtMoney(r.gain / d)}/km
+                        {r.kmStart != null && r.kmEnd != null && (
+                          <span className="text-slate-600">
+                            {' '}
+                            · {fmtNum(r.kmStart, 0)}→{fmtNum(r.kmEnd, 0)}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      'sem km registrados'
+                    )}
+                    {r.note ? ` · ${r.note}` : ''}
+                  </div>
+                </button>
+                <div className="shrink-0 text-right text-sm font-bold text-emerald-400">{fmtMoney(r.gain)}</div>
+                <button
+                  onClick={() => remove(r.id)}
+                  className="shrink-0 text-slate-600 active:text-red-400"
+                  aria-label="Excluir rodada"
+                >
+                  🗑
+                </button>
+              </div>
+            )
+          })}
+        </Card>
+      )}
+    </>
+  )
+}

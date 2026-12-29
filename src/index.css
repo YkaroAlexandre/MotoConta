@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+/* Modo claro: o Tailwind v4 expõe as cores como variáveis CSS,
+   então basta remapear a paleta quando a classe .light está no <html>. */
+.light {
+  color-scheme: light;
+  --color-slate-950: #f1f5f9; /* fundo da página */
+  --color-slate-900: #ffffff; /* cartões */
+  --color-slate-800: #e2e8f0; /* bordas e divisores */
+  --color-slate-700: #cbd5e1; /* borda de campos */
+  --color-slate-600: #94a3b8; /* ícones suaves */
+  --color-slate-500: #64748b; /* texto secundário */
+  --color-slate-400: #475569; /* rótulos */
+  --color-slate-300: #334155; /* títulos seccionais */
+  --color-slate-200: #1e293b; /* títulos */
+  --color-slate-100: #0f172a; /* texto principal */
+  --color-emerald-400: #059669; /* destaques mais escuros p/ fundo claro */
+  --color-rose-400: #e11d48;
+  --color-red-400: #dc2626;
+  --color-amber-400: #b45309;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-slate-950);
+  color: var(--color-slate-100);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
