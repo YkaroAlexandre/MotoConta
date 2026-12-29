@@ -7,20 +7,7 @@ import { dateLabel, fmtMoney, parseMoney, todayKey, weekdayLabel } from '../util
 
 const CATS: Record<EntryType, string[]> = {
   in: ['Salário', 'Gorjeta', 'Bônus', 'Vendas', 'Reembolso', 'Ajuste de saldo', 'Outro'],
-  out: [
-    'Alimentação',
-    'Transporte',
-    'Moradia',
-    'Contas',
-    'Saúde',
-    'Educação',
-    'Lazer',
-    'Igreja',
-    'Presentes',
-    'Manutenção',
-    'Vestuário',
-    'Outro',
-  ],
+  out: ['Transporte', 'Alimentação', 'Lazer', 'Igreja', 'Presente', 'Outro'],
 }
 
 type Filter = 'all' | EntryType
