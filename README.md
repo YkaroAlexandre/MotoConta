@@ -1,13 +1,14 @@
 # MotoConta 🏍️💰
 
-Aplicativo web (PWA) de controle financeiro para motoboy. Instala na tela do celular igual
-app de verdade, funciona **sem internet** e os dados ficam salvos **no próprio aparelho**
+Aplicativo web (PWA) de **controle financeiro** — para o dia a dia de casa e para quem trabalha
+na rua (entregador, vendedor, autônomo). Instala na tela do celular igual app de verdade,
+funciona **sem internet** e os dados ficam salvos **no próprio aparelho**
 (sem conta, sem servidor, sem custo).
 
 ## O que ele faz
 
 - 🏍️ **Rodadas do dia** — registra o ganho e o **km inicial/final do odômetro**; o app calcula quantos km rodou e o **R$/km automático**
-- 💸 **Extrato (entradas e saídas)** — gorjeta, bônus, combustível, lanche, pedágio, manutenção etc.
+- 💸 **Extrato (entradas e saídas)** — entradas: salário, gorjeta, bônus, vendas… | saídas: alimentação, transporte, moradia, contas, saúde, lazer, igreja, presentes, manutenção…
 - 💳 **Parcelas de cartão** — compra parcelada vira lançamentos mês a mês, com barra de progresso,
   botão "Pagar parcela" e "Quitar"
 - 🏦 **Financiamentos** — mesmo controle das parcelas, separado do cartão

@@ -6,8 +6,21 @@ import { Badge, Button, Card, Empty, Field, Input, Select } from '../ui'
 import { dateLabel, fmtMoney, parseMoney, todayKey, weekdayLabel } from '../utils'
 
 const CATS: Record<EntryType, string[]> = {
-  in: ['Salário', 'Gorjeta', 'Bônus', 'Reembolso', 'Ajuste de saldo', 'Outro'],
-  out: ['Combustível', 'Manutenção', 'Lanche', 'Pedágio', 'Seguro', 'Multa', 'Outro'],
+  in: ['Salário', 'Gorjeta', 'Bônus', 'Vendas', 'Reembolso', 'Ajuste de saldo', 'Outro'],
+  out: [
+    'Alimentação',
+    'Transporte',
+    'Moradia',
+    'Contas',
+    'Saúde',
+    'Educação',
+    'Lazer',
+    'Igreja',
+    'Presentes',
+    'Manutenção',
+    'Vestuário',
+    'Outro',
+  ],
 }
 
 type Filter = 'all' | EntryType
@@ -107,7 +120,7 @@ export default function Entries() {
         <div className="grid grid-cols-2 gap-3">
           <Field label="Categoria">
             <Select value={category} onChange={(e) => setCategory(e.target.value)}>
-              {CATS[type].map((c) => (
+              {(CATS[type].includes(category) ? CATS[type] : [category, ...CATS[type]]).map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>

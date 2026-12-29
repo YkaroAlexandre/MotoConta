@@ -12,10 +12,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png'],
       manifest: {
-        name: 'MotoConta — Controle do Motoboy',
+        name: 'MotoConta — Controle Financeiro',
         short_name: 'MotoConta',
         description:
-          'Controle financeiro para motoboys: ganhos do dia, km rodados, R$/km, parcelas de cartão, financiamentos e gastos fixos.',
+          'Controle financeiro simples: lançamentos do dia, km e R$/km, entradas e saídas, parcelas, gastos fixos, poupança e relatórios.',
         lang: 'pt-BR',
         theme_color: '#022c22',
         background_color: '#020617',
