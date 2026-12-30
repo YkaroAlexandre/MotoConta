@@ -39,7 +39,8 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   )
   const runPassToday = sum(runsToday, (r) => runPass(r))
   const costPerKm = fuelCostPerKm(cfg?.fuelPrice ?? 0, cfg?.kmPerLiter ?? 0) + (cfg?.maintenancePerKm ?? 0)
-  const marginToday = kmToday > 0 ? perKmToday - costPerKm : 0
+  const netGainToday = gainToday - runPassToday
+  const marginToday = kmToday > 0 ? netGainToday / kmToday - costPerKm : 0
 
   // ----- Este mês -----
   const gainMonth = sum(
@@ -78,7 +79,7 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   const fuelMonth = kmMonth * fuelPerKm
   const maintMonth = kmMonth * maintPerKm
   const reserveMonth = fuelMonth + maintMonth
-  const realProfitMonth = gainMonth - reserveMonth
+  const realProfitMonth = gainMonth - runPassMonth - reserveMonth
   const reservePer100 = gainMonth > 0 ? (reserveMonth / gainMonth) * 100 : 0
 
   // ----- Saldo total -----
@@ -130,7 +131,7 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
           <div className="mt-3 border-t border-slate-800 pt-2 text-xs text-slate-400">
             Margem real:{' '}
             <b className={marginToday >= 0 ? 'text-emerald-400' : 'text-red-400'}>{fmtMoney(marginToday)}/km</b>{' '}
-            <span className="text-slate-600">(após combustível e manutenção)</span>
+            <span className="text-slate-600">(após passe, combustível e manutenção)</span>
           </div>
         )}
       </Card>
@@ -193,7 +194,7 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
                 <span className="text-sm font-bold text-amber-400">{fmtMoney(reserveMonth)}</span>
               </div>
               <div className="text-[11px] text-slate-500">
-                Das suas rodadas, sobra{' '}
+                Das suas rodadas, já descontado o passe, sobra{' '}
                 <b className={realProfitMonth >= 0 ? 'text-emerald-400' : 'text-red-400'}>
                   {fmtMoney(realProfitMonth)}
                 </b>{' '}
