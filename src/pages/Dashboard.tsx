@@ -66,6 +66,15 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   )
   const balanceMonth = gainMonth + inMonth - outMonth - fixedMonth - dueMonth
 
+  // ----- Quanto guardar dos ganhos (combustível + manutenção das rodadas) -----
+  const fuelPerKm = fuelCostPerKm(cfg?.fuelPrice ?? 0, cfg?.kmPerLiter ?? 0)
+  const maintPerKm = cfg?.maintenancePerKm ?? 0
+  const fuelMonth = kmMonth * fuelPerKm
+  const maintMonth = kmMonth * maintPerKm
+  const reserveMonth = fuelMonth + maintMonth
+  const realProfitMonth = gainMonth - reserveMonth
+  const reservePer100 = gainMonth > 0 ? (reserveMonth / gainMonth) * 100 : 0
+
   // ----- Saldo total -----
   const totalSaved = sum(savingsMoves, (m) => (m.type === 'in' ? m.amount : -m.amount))
   const paidInstallments = sum(installments, (i) => i.paidCount * installmentAmount(i))
@@ -140,6 +149,47 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
           <span>Parcelas: {fmtMoney(dueMonth)}</span>
         </div>
       </Card>
+
+      {(costPerKm > 0 || kmMonth > 0) && (
+        <Card className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-slate-300">💰 Quanto guardar dos ganhos</h2>
+            {reservePer100 > 0 && (
+              <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
+                a cada R$ 100, guarde R$ {fmtNum(reservePer100, 0)}
+              </span>
+            )}
+          </div>
+
+          {costPerKm <= 0 ? (
+            <div className="text-xs text-slate-500">
+              Cadastre o preço da gasolina, o consumo da moto e a manutenção para o app calcular quanto guardar de
+              cada rodada.
+              <button onClick={() => nav('settings')} className="ml-1 font-semibold text-emerald-400">
+                Configurar →
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <Stat label="⛽ Combustível" value={fmtMoney(fuelMonth)} />
+                <Stat label="🔧 Manutenção" value={fmtMoney(maintMonth)} />
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-slate-800 pt-2 text-xs">
+                <span className="text-slate-400">Total a guardar em {monthLabel(month)}</span>
+                <span className="text-sm font-bold text-amber-400">{fmtMoney(reserveMonth)}</span>
+              </div>
+              <div className="text-[11px] text-slate-500">
+                Das suas rodadas, sobra{' '}
+                <b className={realProfitMonth >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                  {fmtMoney(realProfitMonth)}
+                </b>{' '}
+                de lucro real no bolso.
+              </div>
+            </>
+          )}
+        </Card>
+      )}
 
       <Card className="flex items-center justify-between gap-3">
         <div className="min-w-0">

@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../db'
+import { db, getConfig } from '../db'
 import type { Run } from '../types'
 import { Button, Card, Empty, Field, Input } from '../ui'
-import { dateLabel, fmtMoney, fmtNum, parseMoney, runKm, todayKey, weekdayLabel } from '../utils'
+import { dateLabel, fmtMoney, fmtNum, fuelCostPerKm, parseMoney, runKm, todayKey, weekdayLabel } from '../utils'
 
 export default function Runs() {
   const runs = useLiveQuery(() => db.runs.orderBy('date').reverse().toArray(), []) ?? []
+  const cfg = useLiveQuery(getConfig)
+  const costPerKm = fuelCostPerKm(cfg?.fuelPrice ?? 0, cfg?.kmPerLiter ?? 0) + (cfg?.maintenancePerKm ?? 0)
 
   const [date, setDate] = useState(todayKey())
   const [gain, setGain] = useState('')
@@ -117,6 +119,11 @@ export default function Runs() {
                 {' '}· R$/km: <b className="text-emerald-400">{fmtMoney(previewPerKm)}</b>
               </>
             )}
+            {costPerKm > 0 && (
+              <>
+                {' '}· reserve <b className="text-amber-400">{fmtMoney(dist * costPerKm)}</b> p/ custos
+              </>
+            )}
           </div>
         )}
 
@@ -162,6 +169,19 @@ export default function Runs() {
                     )}
                     {r.note ? ` · ${r.note}` : ''}
                   </div>
+                  {d > 0 && costPerKm > 0 && (
+                    <div className="text-[11px] text-slate-600">
+                      reserve <span className="font-semibold text-amber-400/90">{fmtMoney(d * costPerKm)}</span> ·
+                      lucro{' '}
+                      <span
+                        className={
+                          r.gain - d * costPerKm >= 0 ? 'font-semibold text-emerald-400/90' : 'font-semibold text-red-400/90'
+                        }
+                      >
+                        {fmtMoney(r.gain - d * costPerKm)}
+                      </span>
+                    </div>
+                  )}
                 </button>
                 <div className="shrink-0 text-right text-sm font-bold text-emerald-400">{fmtMoney(r.gain)}</div>
                 <button

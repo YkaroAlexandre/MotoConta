@@ -17,6 +17,8 @@ funciona **sem internet** e os dados ficam salvos **no próprio aparelho**
 - 📊 **Relatórios** — gráficos semanais e mensais de ganhos, gastos, saldo e R$/km
 - 🎯 **Margem real por km** — informe o preço da gasolina e a média km/L da moto (+ manutenção por km)
   e veja quanto REALMENTE sobra por km rodado
+- 💰 **Quanto guardar dos ganhos** — o painel calcula, a partir dos km rodados no mês, quanto apartar
+  para combustível e manutenção (e quanto sobra de lucro real); cada rodada também mostra a reserva
 - ⬇️ **Backup** — exporta e restaura todos os dados em um arquivo JSON
 - 🌗 **Tema claro e escuro** — alterne no botão de sol/lua do topo (a preferência fica salva no aparelho)
 
