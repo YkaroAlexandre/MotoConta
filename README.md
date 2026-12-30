@@ -14,11 +14,13 @@ funciona **sem internet** e os dados ficam salvos **no próprio aparelho**
 - 🏦 **Financiamentos** — mesmo controle das parcelas, separado do cartão
 - 📌 **Gastos fixos** — aluguel, plano de celular, seguro… repetem todo mês e você marca o que já pagou
 - 🏦 **Valores guardados** — crie objetivos (reserva de emergência, investimento, moto nova) com meta em R$, registre aportes e retiradas com histórico
-- 📊 **Relatórios** — gráficos semanais e mensais de ganhos, gastos, saldo e R$/km
+- 📊 **Relatórios** — escolha o mês (navegue entre eles) ou a semana (domingo a sábado, com os 7
+  dias) e veja ganhos, gastos, saldo e R$/km, com comparativo de 6 meses
 - 🎯 **Margem real por km** — informe o preço da gasolina e a média km/L da moto (+ manutenção por km)
   e veja quanto REALMENTE sobra por km rodado
-- 🎫 **Passe do dia** — lance a diária/taxa da plataforma (opcional) e o app desconta dos ganhos
-  das rodadas no painel, nos relatórios e no saldo
+- 🎫 **Passe da plataforma** — dois tipos: o **passe diário** (cartão na tela de Rodadas, uma vez
+  por dia) e o **passe por valor** (campo opcional em cada rodada, em R$ ou % do ganho). O app
+  desconta os dois dos ganhos no painel, nos relatórios e no saldo
 - 💰 **Quanto guardar dos ganhos** — o painel calcula, a partir dos km rodados no mês, quanto apartar
   para combustível e manutenção (e quanto sobra de lucro real); cada rodada também mostra a reserva
 - ⬇️ **Backup** — exporta e restaura todos os dados em um arquivo JSON

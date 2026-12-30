@@ -5,6 +5,8 @@ export interface Run {
   kmStart?: number // odômetro no início
   kmEnd?: number // odômetro no fim
   km?: number // legado (versões antigas gravavam o km direto)
+  passValue?: number // passe por valor desta rodada (R$ ou %, conforme passMode)
+  passMode?: 'rs' | 'pct'
   note?: string
 }
 

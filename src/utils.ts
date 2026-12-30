@@ -80,6 +80,56 @@ export function weekStartOf(dateKey: string): string {
   return toDateKey(dt)
 }
 
+/** Início da semana com domingo = primeiro dia. */
+export function weekStartSunOf(dateKey: string): string {
+  const [y, m, d] = dateKey.split('-').map(Number)
+  const dt = new Date(y, m - 1, d)
+  dt.setDate(dt.getDate() - dt.getDay()) // domingo = 0
+  return toDateKey(dt)
+}
+
+/** Os 7 dias (domingo a sábado) da semana que contém a data. */
+export function weekDays(dateKey: string): string[] {
+  const start = weekStartSunOf(dateKey)
+  const [y, m, d] = start.split('-').map(Number)
+  return Array.from({ length: 7 }, (_, i) => toDateKey(new Date(y, m - 1, d + i)))
+}
+
+export function addDays(dateKey: string, n: number): string {
+  const [y, m, d] = dateKey.split('-').map(Number)
+  return toDateKey(new Date(y, m - 1, d + n))
+}
+
+export function weekRangeLabel(weekStart: string): string {
+  const end = addDays(weekStart, 6)
+  return `${dateLabel(weekStart)} a ${dateLabel(end)}`
+}
+
+export function daysInMonth(monthKey: string): number {
+  const [y, m] = monthKey.split('-').map(Number)
+  return new Date(y, m, 0).getDate()
+}
+
+const MONTHS_FULL = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+]
+
+export function monthLabelLong(monthKey: string): string {
+  const [y, m] = monthKey.split('-').map(Number)
+  return `${MONTHS_FULL[m - 1]} de ${y}`
+}
+
 /** Comes os inícios de semana (segunda-feira) das últimas n semanas, incluindo a atual. */
 export function lastWeekStarts(n: number): string[] {
   const cur = weekStartOf(todayKey())
@@ -112,6 +162,12 @@ export function fuelCostPerKm(fuelPrice: number, kmPerLiter: number): number {
 
 export function installmentValue(total: number, count: number): number {
   return count > 0 ? total / count : 0
+}
+
+/** Passe/desconto de uma rodada: valor fixo (R$) ou percentual do ganho (%). */
+export function runPass(r: { gain: number; passValue?: number; passMode?: 'rs' | 'pct' }): number {
+  if (!r.passValue || r.passValue <= 0) return 0
+  return r.passMode === 'pct' ? (r.gain * r.passValue) / 100 : r.passValue
 }
 
 /** Valor da parcela: usa o informado pelo usuário (financiamento) ou calcula total ÷ nº de parcelas. */

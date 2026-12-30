@@ -12,6 +12,7 @@ import {
   monthLabel,
   parseMoney,
   runKm,
+  runPass,
   sum,
   todayKey,
   weekdayLabel,
@@ -58,6 +59,8 @@ export default function Runs() {
   const [gain, setGain] = useState('')
   const [kmStart, setKmStart] = useState('')
   const [kmEnd, setKmEnd] = useState('')
+  const [passValue, setPassValue] = useState('')
+  const [passMode, setPassMode] = useState<'rs' | 'pct'>('rs')
   const [note, setNote] = useState('')
   const [editId, setEditId] = useState<number | null>(null)
 
@@ -67,11 +70,17 @@ export default function Runs() {
   const dist = !invalidKm && kmStartV != null && kmEndV != null ? kmEndV - kmStartV : 0
   const previewPerKm = dist > 0 ? parseMoney(gain) / dist : 0
 
+  // Passe por valor desta rodada: R$ fixo ou % do ganho
+  const pv = parseMoney(passValue)
+  const passDiscount = pv > 0 ? (passMode === 'pct' ? (parseMoney(gain) * pv) / 100 : pv) : 0
+
   const reset = () => {
     setDate(todayKey())
     setGain('')
     setKmStart('')
     setKmEnd('')
+    setPassValue('')
+    setPassMode('rs')
     setNote('')
     setEditId(null)
   }
@@ -83,6 +92,10 @@ export default function Runs() {
     const data: Run = { date, gain: g, note: note.trim() || undefined }
     if (kmStartV != null) data.kmStart = kmStartV
     if (kmEndV != null) data.kmEnd = kmEndV
+    if (pv > 0) {
+      data.passValue = pv
+      data.passMode = passMode
+    }
     if (editId != null) await db.runs.update(editId, data)
     else await db.runs.add(data)
     reset()
@@ -95,6 +108,8 @@ export default function Runs() {
     setGain(String(r.gain))
     setKmStart(r.kmStart != null ? String(r.kmStart) : '')
     setKmEnd(r.kmEnd != null ? String(r.kmEnd) : '')
+    setPassValue(r.passValue != null ? String(r.passValue) : '')
+    setPassMode(r.passMode ?? 'rs')
     setNote(r.note ?? '')
     window.scrollTo(0, 0)
   }
@@ -117,8 +132,8 @@ export default function Runs() {
           )}
         </div>
         <p className="text-[11px] text-slate-500">
-          Opcional: a diária/taxa da plataforma é descontada dos ganhos das rodadas do dia (painel, relatórios e
-          saldo). Deixe vazio para remover.
+          Opcional: a diária fixa da plataforma, descontada uma vez por dia dos ganhos (painel, relatórios e
+          saldo). Se o passe de hoje já estiver lançado, não precisa repetir. Deixe vazio para remover.
         </p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Data">
@@ -188,6 +203,46 @@ export default function Runs() {
           </Field>
         </div>
 
+        <div>
+          <span className="mb-1 block text-xs font-medium text-slate-400">Passe por valor (opcional)</span>
+          <div className="flex gap-2">
+            <div className="flex shrink-0 overflow-hidden rounded-xl border border-slate-700">
+              <button
+                type="button"
+                onClick={() => setPassMode('rs')}
+                className={`px-3 text-sm font-semibold transition-colors ${
+                  passMode === 'rs' ? 'bg-slate-700 text-slate-100' : 'text-slate-500'
+                }`}
+              >
+                R$
+              </button>
+              <button
+                type="button"
+                onClick={() => setPassMode('pct')}
+                className={`px-3 text-sm font-semibold transition-colors ${
+                  passMode === 'pct' ? 'bg-slate-700 text-slate-100' : 'text-slate-500'
+                }`}
+              >
+                %
+              </button>
+            </div>
+            <Input
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              placeholder={passMode === 'pct' ? 'ex.: 15 (do ganho)' : 'ex.: 5,00'}
+              value={passValue}
+              onChange={(e) => setPassValue(e.target.value)}
+            />
+          </div>
+          {passDiscount > 0 && (
+            <div className="mt-1 text-[11px] text-amber-400/90">
+              Desconta <b>{fmtMoney(passDiscount)}</b> desta rodada
+            </div>
+          )}
+        </div>
+
         <Field label="Observação (opcional)">
           <Input placeholder="ex.: centro, app 99" value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
@@ -228,6 +283,8 @@ export default function Runs() {
         <Card className="divide-y divide-slate-800 p-0">
           {runs.map((r) => {
             const d = runKm(r)
+            const rp = runPass(r)
+            const netGain = r.gain - rp
             return (
               <div key={r.id} className="flex items-center gap-3 px-4 py-3">
                 <button className="min-w-0 flex-1 text-left" onClick={() => startEdit(r)}>
@@ -249,18 +306,25 @@ export default function Runs() {
                     ) : (
                       'sem km registrados'
                     )}
+                    {rp > 0 && <span className="text-amber-400/80"> · passe −{fmtMoney(rp)}</span>}
                     {r.note ? ` · ${r.note}` : ''}
                   </div>
-                  {d > 0 && costPerKm > 0 && (
+                  {(rp > 0 || (d > 0 && costPerKm > 0)) && (
                     <div className="text-[11px] text-slate-600">
-                      reserve <span className="font-semibold text-amber-400/90">{fmtMoney(d * costPerKm)}</span> ·
+                      {d > 0 && costPerKm > 0 && (
+                        <>
+                          reserve <span className="font-semibold text-amber-400/90">{fmtMoney(d * costPerKm)}</span> ·
+                        </>
+                      )}{' '}
                       lucro{' '}
                       <span
                         className={
-                          r.gain - d * costPerKm >= 0 ? 'font-semibold text-emerald-400/90' : 'font-semibold text-red-400/90'
+                          netGain - d * costPerKm >= 0
+                            ? 'font-semibold text-emerald-400/90'
+                            : 'font-semibold text-red-400/90'
                         }
                       >
-                        {fmtMoney(r.gain - d * costPerKm)}
+                        {fmtMoney(netGain - d * costPerKm)}
                       </span>
                     </div>
                   )}
