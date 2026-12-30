@@ -8,7 +8,7 @@ import {
   fmtNum,
   fuelCostPerKm,
   isDueInMonth,
-  installmentValue,
+  installmentAmount,
   monthLabel,
   runKm,
   sum,
@@ -62,13 +62,13 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   )
   const dueMonth = sum(
     installments.filter((i) => isDueInMonth(i.firstDue, i.count, month)),
-    (i) => installmentValue(i.total, i.count),
+    (i) => installmentAmount(i),
   )
   const balanceMonth = gainMonth + inMonth - outMonth - fixedMonth - dueMonth
 
   // ----- Saldo total -----
   const totalSaved = sum(savingsMoves, (m) => (m.type === 'in' ? m.amount : -m.amount))
-  const paidInstallments = sum(installments, (i) => i.paidCount * installmentValue(i.total, i.count))
+  const paidInstallments = sum(installments, (i) => i.paidCount * installmentAmount(i))
   const paidFixed = sum(fixedPayments, (p) => p.amount)
   const totalBalance =
     sum(runs, (r) => r.gain) +

@@ -63,6 +63,8 @@ Depois é só abrir a URL no celular e instalar (passo acima).
 - Os dados ficam salvos **apenas no navegador/aparelato** onde você lança. Se limpar os dados
   do navegador ou trocar de celular, **faça backup antes** (Mais → Ajustes e backup → Baixar backup)
   e restaure no aparelho novo.
-- Parcelas e financiamentos: informe o **valor total** (com juros, se for financiamento) e o
-  **nº de parcelas** — o app calcula o valor de cada parcela.
+- Parcelas e financiamentos: informe o **valor total** e o **nº de parcelas** — ou, no
+  financiamento, informe também o **valor da parcela** (o valor fixo com juros) e o app usa ele
+  no lugar da divisão. Se souber só a parcela e o nº, o total é calculado; se souber o total e a
+  parcela, o nº é calculado.
 - Gastos fixos entram no saldo do mês automaticamente; marque "✓ Pago" quando quitar.

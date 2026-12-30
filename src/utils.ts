@@ -114,6 +114,11 @@ export function installmentValue(total: number, count: number): number {
   return count > 0 ? total / count : 0
 }
 
+/** Valor da parcela: usa o informado pelo usuário (financiamento) ou calcula total ÷ nº de parcelas. */
+export function installmentAmount(i: { total: number; count: number; monthly?: number }): number {
+  return i.monthly && i.monthly > 0 ? i.monthly : installmentValue(i.total, i.count)
+}
+
 export function isDueInMonth(firstDue: string, count: number, month: string): boolean {
   const k = monthsBetween(firstDue, month)
   return k >= 0 && k < count

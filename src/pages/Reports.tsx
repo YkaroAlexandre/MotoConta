@@ -20,7 +20,7 @@ import {
   fmtMoney,
   fmtNum,
   isDueInMonth,
-  installmentValue,
+  installmentAmount,
   lastMonthKeys,
   lastWeekStarts,
   monthLabel,
@@ -98,7 +98,7 @@ export default function Reports() {
     )
     const due = sum(
       installments.filter((i) => isDueInMonth(i.firstDue, i.count, mk)),
-      (i) => installmentValue(i.total, i.count),
+      (i) => installmentAmount(i),
     )
     const gastos = outs + fixedActiveTotal + due
     return { label: monthLabel(mk), ganhos: gain + ins, gastos, saldo: gain + ins - gastos, km }

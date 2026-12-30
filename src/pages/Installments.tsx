@@ -7,6 +7,7 @@ import {
   addMonths,
   currentMonthKey,
   fmtMoney,
+  installmentAmount,
   installmentValue,
   isDueInMonth,
   monthLabel,
@@ -28,32 +29,39 @@ export default function Installments() {
   const [description, setDescription] = useState('')
   const [card, setCard] = useState('')
   const [total, setTotal] = useState('')
+  const [monthly, setMonthly] = useState('')
   const [count, setCount] = useState('10')
   const [firstDue, setFirstDue] = useState(currentMonthKey())
 
-  const n = parseInt(count, 10) || 0
+  // Financiamento: quando a parcela é informada, ela vale mais que a divisão total ÷ nº
+  const m = parseMoney(monthly)
+  const useMonthly = kind === 'financing' && m > 0
   const t = parseMoney(total)
-  const preview = installmentValue(t, n)
+  const n = useMonthly && t > 0 ? Math.max(1, Math.ceil(t / m)) : parseInt(count, 10) || 0
+  const preview = useMonthly ? m : installmentValue(t, n)
 
   const reset = () => {
     setDescription('')
     setCard('')
     setTotal('')
+    setMonthly('')
     setCount('10')
     setFirstDue(currentMonthKey())
     setShowForm(false)
   }
 
   const save = async () => {
-    if (!description.trim() || t <= 0 || n < 1) return
+    if (!description.trim() || n < 1) return
+    if (kind === 'financing' ? t <= 0 && m <= 0 : t <= 0) return
     const data: Installment = {
       kind,
       description: description.trim(),
       card: kind === 'card' && card.trim() ? card.trim() : undefined,
-      total: t,
+      total: t > 0 ? t : n * m,
       count: n,
       paidCount: 0,
       firstDue,
+      monthly: useMonthly ? m : undefined,
       createdAt: new Date().toISOString(),
     }
     await db.installments.add(data)
@@ -67,7 +75,7 @@ export default function Installments() {
 
   const payOff = async (i: Installment) => {
     if (i.id == null) return
-    const remaining = (i.count - i.paidCount) * installmentValue(i.total, i.count)
+    const remaining = (i.count - i.paidCount) * installmentAmount(i)
     if (
       !confirm(
         `Quitar "${i.description}" e marcar as ${i.count - i.paidCount} parcela(s) restantes (${fmtMoney(remaining)}) como pagas?`,
@@ -85,9 +93,9 @@ export default function Installments() {
   const month = currentMonthKey()
   const dueNow = sum(
     installments.filter((i) => isDueInMonth(i.firstDue, i.count, month)),
-    (i) => installmentValue(i.total, i.count),
+    (i) => installmentAmount(i),
   )
-  const remainingTotal = sum(installments, (i) => (i.count - i.paidCount) * installmentValue(i.total, i.count))
+  const remainingTotal = sum(installments, (i) => (i.count - i.paidCount) * installmentAmount(i))
 
   const nextOffset = (i: Installment) => monthsBetween(i.firstDue, month) - i.paidCount
   const sorted = [...installments].sort((a, b) => {
@@ -135,6 +143,26 @@ export default function Installments() {
             </Field>
           )}
 
+          {kind === 'financing' && (
+            <>
+              <Field label="Valor da parcela (R$) — opcional">
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min="0"
+                  placeholder="ex.: 850,00 — o valor certo de cada parcela"
+                  value={monthly}
+                  onChange={(e) => setMonthly(e.target.value)}
+                />
+              </Field>
+              <p className="-mt-1 text-[11px] text-slate-600">
+                No financiamento a parcela costuma ser um valor fixo (com juros). Informando ela, o app usa esse
+                valor em vez de dividir o total pelo número de parcelas.
+              </p>
+            </>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <Field label="Valor total (R$)">
               <Input
@@ -142,13 +170,22 @@ export default function Installments() {
                 inputMode="decimal"
                 step="0.01"
                 min="0"
-                placeholder="0,00"
+                placeholder={useMonthly ? 'opcional se souber as parcelas' : '0,00'}
                 value={total}
                 onChange={(e) => setTotal(e.target.value)}
               />
             </Field>
             <Field label="Nº de parcelas">
-              <Input type="number" inputMode="numeric" min="1" max="120" value={count} onChange={(e) => setCount(e.target.value)} />
+              <Input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max="600"
+                disabled={useMonthly && t > 0}
+                value={useMonthly && t > 0 ? String(n) : count}
+                onChange={(e) => setCount(e.target.value)}
+                className={useMonthly && t > 0 ? 'opacity-60' : ''}
+              />
             </Field>
           </div>
 
@@ -164,7 +201,8 @@ export default function Installments() {
 
           {preview > 0 && n > 0 && (
             <div className="text-xs text-slate-400">
-              Vai virar <b className="text-slate-100">{n}x de {fmtMoney(preview)}</b> (total {fmtMoney(t)})
+              Vai virar <b className="text-slate-100">{n}x de {fmtMoney(preview)}</b>{' '}
+              (total {fmtMoney(useMonthly && t > 0 ? n * m : t)})
             </div>
           )}
 
@@ -183,7 +221,7 @@ export default function Installments() {
         <Empty text="Nenhuma compra parcelada ou financiamento cadastrado." />
       ) : (
         sorted.map((i) => {
-          const value = installmentValue(i.total, i.count)
+          const value = installmentAmount(i)
           const done = i.paidCount >= i.count
           const nextMonth = addMonths(i.firstDue, i.paidCount)
           const overdue = !done && monthsBetween(month, nextMonth) < 0

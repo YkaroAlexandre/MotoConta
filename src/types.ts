@@ -30,6 +30,7 @@ export interface Installment {
   paidCount: number
   firstDue: string // YYYY-MM (mês da 1ª parcela)
   card?: string
+  monthly?: number // valor exato da parcela (financiamento com juros); se ausente = total ÷ count
   createdAt: string
 }
 
