@@ -44,7 +44,6 @@ export default function Settings({ theme, onSelectTheme }: { theme: Theme; onSel
       fixedPayments: await db.fixedPayments.toArray(),
       savings: await db.savings.toArray(),
       savingsMoves: await db.savingsMoves.toArray(),
-      passes: await db.passes.toArray(),
       meta: await db.meta.toArray(),
     }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -71,7 +70,6 @@ export default function Settings({ theme, onSelectTheme }: { theme: Theme; onSel
         if (Array.isArray(data.fixedPayments)) await db.fixedPayments.bulkPut(data.fixedPayments)
         if (Array.isArray(data.savings)) await db.savings.bulkPut(data.savings)
         if (Array.isArray(data.savingsMoves)) await db.savingsMoves.bulkPut(data.savingsMoves)
-        if (Array.isArray(data.passes)) await db.passes.bulkPut(data.passes)
         if (Array.isArray(data.meta)) await db.meta.bulkPut(data.meta)
       })
       alert('Backup restaurado com sucesso!')

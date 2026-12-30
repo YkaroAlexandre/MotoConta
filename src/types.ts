@@ -36,12 +36,6 @@ export interface Installment {
   createdAt: string
 }
 
-export interface Pass {
-  id?: number
-  date: string // YYYY-MM-DD (um passe por dia)
-  amount: number
-}
-
 export interface FixedExpense {
   id?: number
   description: string

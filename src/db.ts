@@ -5,7 +5,6 @@ import type {
   FixedExpense,
   FixedPayment,
   Installment,
-  Pass,
   Run,
   SavingsGoal,
   SavingsMove,
@@ -19,7 +18,6 @@ class MotoDB extends Dexie {
   fixedPayments!: Table<FixedPayment, number>
   savings!: Table<SavingsGoal, number>
   savingsMoves!: Table<SavingsMove, number>
-  passes!: Table<Pass, number>
   meta!: Table<{ key: string; value: unknown }, string>
 
   constructor() {
@@ -36,8 +34,12 @@ class MotoDB extends Dexie {
       savings: '++id',
       savingsMoves: '++id, savingsId, date',
     })
+    // v3 criou a tabela passes (passe diário); v4 a remove — o passe virou só "por valor" na rodada
     this.version(3).stores({
       passes: '++id, date',
+    })
+    this.version(4).stores({
+      passes: null,
     })
   }
 }

@@ -18,9 +18,8 @@ funciona **sem internet** e os dados ficam salvos **no próprio aparelho**
   dias) e veja ganhos, gastos, saldo e R$/km, com comparativo de 6 meses
 - 🎯 **Margem real por km** — informe o preço da gasolina e a média km/L da moto (+ manutenção por km)
   e veja quanto REALMENTE sobra por km rodado
-- 🎫 **Passe da plataforma** — dois tipos: o **passe diário** (cartão na tela de Rodadas, uma vez
-  por dia) e o **passe por valor** (campo opcional em cada rodada, em R$ ou % do ganho). O app
-  desconta os dois dos ganhos no painel, nos relatórios e no saldo
+- 🎫 **Passe por valor** — campo opcional em cada rodada (em R$ ou % do ganho): o app desconta
+  o passe dos ganhos no painel, nos relatórios e no saldo
 - 💰 **Quanto guardar dos ganhos** — o painel calcula, a partir dos km rodados no mês, quanto apartar
   para combustível e manutenção (e quanto sobra de lucro real); cada rodada também mostra a reserva
 - ⬇️ **Backup** — exporta e restaura todos os dados em um arquivo JSON

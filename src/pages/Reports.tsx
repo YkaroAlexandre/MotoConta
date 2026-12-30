@@ -95,7 +95,6 @@ export default function Reports() {
   const entries = useLiveQuery(() => db.entries.toArray(), []) ?? []
   const installments = useLiveQuery(() => db.installments.toArray(), []) ?? []
   const fixed = useLiveQuery(() => db.fixed.toArray(), []) ?? []
-  const passes = useLiveQuery(() => db.passes.toArray(), []) ?? []
 
   const fixedActiveTotal = sum(
     fixed.filter((f) => f.active),
@@ -121,11 +120,7 @@ export default function Reports() {
       dayEntries.filter((e) => e.type === 'out'),
       (e) => e.amount,
     )
-    const pass = sum(
-      passes.filter((p) => p.date === dk),
-      (p) => p.amount,
-    )
-    return { runGain, km, ins, outs, pass }
+    return { runGain, km, ins, outs }
   }
 
   // ----- Semana selecionada (domingo a sábado) -----
@@ -134,7 +129,7 @@ export default function Reports() {
     const s = dayData(dk)
     return {
       label: weekdayLabel(dk),
-      ganhos: s.runGain + s.ins - s.pass,
+      ganhos: s.runGain + s.ins,
       gastos: s.outs,
       km: s.km,
       runGain: s.runGain,
@@ -154,7 +149,7 @@ export default function Reports() {
     const s = dayData(dk)
     return {
       label: String(i + 1),
-      ganhos: s.runGain + s.ins - s.pass,
+      ganhos: s.runGain + s.ins,
       gastos: s.outs,
       km: s.km,
       runGain: s.runGain,
@@ -190,22 +185,18 @@ export default function Reports() {
       installments.filter((i) => isDueInMonth(i.firstDue, i.count, mk)),
       (i) => installmentAmount(i),
     )
-    const passMk = sum(
-      passes.filter((p) => p.date.startsWith(mk)),
-      (p) => p.amount,
-    )
     const gastos = outs + fixedActiveTotal + dueMk
     return {
       label: monthLabel(mk),
-      ganhos: gain + ins - passMk,
+      ganhos: gain + ins,
       gastos,
-      saldo: gain + ins - passMk - gastos,
+      saldo: gain + ins - gastos,
       km,
     }
   })
 
   const monthFoot =
-    '* Ganhos já descontam o passe da plataforma (diário e por rodada). O gráfico diário mostra os gastos avulsos do extrato; fixos e parcelas entram no total do mês.'
+    '* Ganhos já descontam o passe por rodada. O gráfico diário mostra os gastos avulsos do extrato; fixos e parcelas entram no total do mês.'
 
   return (
     <>
