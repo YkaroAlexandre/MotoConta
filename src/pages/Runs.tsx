@@ -1,14 +1,58 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getConfig } from '../db'
 import type { Run } from '../types'
 import { Button, Card, Empty, Field, Input } from '../ui'
-import { dateLabel, fmtMoney, fmtNum, fuelCostPerKm, parseMoney, runKm, todayKey, weekdayLabel } from '../utils'
+import {
+  currentMonthKey,
+  dateLabel,
+  fmtMoney,
+  fmtNum,
+  fuelCostPerKm,
+  monthLabel,
+  parseMoney,
+  runKm,
+  sum,
+  todayKey,
+  weekdayLabel,
+} from '../utils'
 
 export default function Runs() {
   const runs = useLiveQuery(() => db.runs.orderBy('date').reverse().toArray(), []) ?? []
   const cfg = useLiveQuery(getConfig)
   const costPerKm = fuelCostPerKm(cfg?.fuelPrice ?? 0, cfg?.kmPerLiter ?? 0) + (cfg?.maintenancePerKm ?? 0)
+  const passes = useLiveQuery(() => db.passes.toArray(), []) ?? []
+
+  // ----- Passe do dia (desconta dos ganhos das rodadas) -----
+  const [passDate, setPassDate] = useState(todayKey())
+  const [passAmount, setPassAmount] = useState('')
+  const existingPass = passes.find((p) => p.date === passDate)
+
+  useEffect(() => {
+    const p = passes.find((x) => x.date === passDate)
+    setPassAmount(p ? String(p.amount) : '')
+  }, [passDate, passes])
+
+  const pickPassDate = (d: string) => {
+    setPassDate(d)
+    const p = passes.find((x) => x.date === d)
+    setPassAmount(p ? String(p.amount) : '')
+  }
+
+  const savePass = async () => {
+    const a = parseMoney(passAmount)
+    if (a <= 0) {
+      if (existingPass?.id != null) await db.passes.delete(existingPass.id)
+      return
+    }
+    if (existingPass?.id != null) await db.passes.update(existingPass.id, { amount: a })
+    else await db.passes.add({ date: passDate, amount: a })
+  }
+
+  const passMonthTotal = sum(
+    passes.filter((p) => p.date.startsWith(currentMonthKey())),
+    (p) => p.amount,
+  )
 
   const [date, setDate] = useState(todayKey())
   const [gain, setGain] = useState('')
@@ -63,6 +107,44 @@ export default function Runs() {
 
   return (
     <>
+      <Card className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-300">🎫 Passe do dia</h2>
+          {passMonthTotal > 0 && (
+            <span className="text-[11px] text-amber-400">
+              {monthLabel(currentMonthKey())}: {fmtMoney(passMonthTotal)}
+            </span>
+          )}
+        </div>
+        <p className="text-[11px] text-slate-500">
+          Opcional: a diária/taxa da plataforma é descontada dos ganhos das rodadas do dia (painel, relatórios e
+          saldo). Deixe vazio para remover.
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Data">
+            <Input type="date" value={passDate} onChange={(e) => pickPassDate(e.target.value)} />
+          </Field>
+          <Field label="Valor do passe (R$)">
+            <Input
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              placeholder="ex.: 35,00"
+              value={passAmount}
+              onChange={(e) => setPassAmount(e.target.value)}
+            />
+          </Field>
+        </div>
+        <Button onClick={savePass} variant="ghost" className="w-full py-2">
+          {parseMoney(passAmount) <= 0
+            ? 'Remover passe do dia'
+            : existingPass != null
+              ? 'Atualizar passe'
+              : 'Salvar passe'}
+        </Button>
+      </Card>
+
       <Card className="space-y-3">
         <h2 className="text-sm font-bold text-slate-300">{editId != null ? 'Editar rodada' : 'Nova rodada'}</h2>
 

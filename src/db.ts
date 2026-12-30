@@ -1,5 +1,15 @@
 import Dexie, { type Table } from 'dexie'
-import type { Config, Entry, FixedExpense, FixedPayment, Installment, Run, SavingsGoal, SavingsMove } from './types'
+import type {
+  Config,
+  Entry,
+  FixedExpense,
+  FixedPayment,
+  Installment,
+  Pass,
+  Run,
+  SavingsGoal,
+  SavingsMove,
+} from './types'
 
 class MotoDB extends Dexie {
   runs!: Table<Run, number>
@@ -9,6 +19,7 @@ class MotoDB extends Dexie {
   fixedPayments!: Table<FixedPayment, number>
   savings!: Table<SavingsGoal, number>
   savingsMoves!: Table<SavingsMove, number>
+  passes!: Table<Pass, number>
   meta!: Table<{ key: string; value: unknown }, string>
 
   constructor() {
@@ -24,6 +35,9 @@ class MotoDB extends Dexie {
     this.version(2).stores({
       savings: '++id',
       savingsMoves: '++id, savingsId, date',
+    })
+    this.version(3).stores({
+      passes: '++id, date',
     })
   }
 }

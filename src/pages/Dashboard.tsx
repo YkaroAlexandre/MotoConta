@@ -22,6 +22,7 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   const fixed = useLiveQuery(() => db.fixed.toArray(), []) ?? []
   const fixedPayments = useLiveQuery(() => db.fixedPayments.toArray(), []) ?? []
   const savingsMoves = useLiveQuery(() => db.savingsMoves.toArray(), []) ?? []
+  const passes = useLiveQuery(() => db.passes.toArray(), []) ?? []
   const cfg = useLiveQuery(getConfig)
 
   const today = todayKey()
@@ -35,6 +36,10 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   const extraToday = sum(
     entries.filter((e) => e.date === today && e.type === 'in'),
     (e) => e.amount,
+  )
+  const passToday = sum(
+    passes.filter((p) => p.date === today),
+    (p) => p.amount,
   )
   const costPerKm = fuelCostPerKm(cfg?.fuelPrice ?? 0, cfg?.kmPerLiter ?? 0) + (cfg?.maintenancePerKm ?? 0)
   const marginToday = kmToday > 0 ? perKmToday - costPerKm : 0
@@ -64,7 +69,11 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
     installments.filter((i) => isDueInMonth(i.firstDue, i.count, month)),
     (i) => installmentAmount(i),
   )
-  const balanceMonth = gainMonth + inMonth - outMonth - fixedMonth - dueMonth
+  const passMonth = sum(
+    passes.filter((p) => p.date.startsWith(month)),
+    (p) => p.amount,
+  )
+  const balanceMonth = gainMonth + inMonth - passMonth - outMonth - fixedMonth - dueMonth
 
   // ----- Quanto guardar dos ganhos (combustível + manutenção das rodadas) -----
   const fuelPerKm = fuelCostPerKm(cfg?.fuelPrice ?? 0, cfg?.kmPerLiter ?? 0)
@@ -89,6 +98,7 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
       entries.filter((e) => e.type === 'out'),
       (e) => e.amount,
     ) -
+    sum(passes, (p) => p.amount) -
     paidInstallments -
     paidFixed
 
@@ -98,9 +108,14 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="text-xs text-slate-400">Ganho de hoje</div>
-            <div className="text-3xl font-extrabold text-emerald-400">{fmtMoney(gainToday + extraToday)}</div>
+            <div className="text-3xl font-extrabold text-emerald-400">
+              {fmtMoney(gainToday + extraToday - passToday)}
+            </div>
             {extraToday > 0 && (
               <div className="text-[11px] text-slate-500">inclui {fmtMoney(extraToday)} em outras entradas</div>
+            )}
+            {passToday > 0 && (
+              <div className="text-[11px] text-amber-400/90">− {fmtMoney(passToday)} de passe da plataforma</div>
             )}
           </div>
           <div className="shrink-0 text-right text-xs text-slate-400">
@@ -139,7 +154,7 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
           {kmMonth > 0 && <span className="text-xs text-slate-500">{fmtNum(kmMonth, 0)} km</span>}
         </div>
         <div className="grid grid-cols-3 gap-3">
-          <Stat label="Receitas" value={fmtMoney(gainMonth + inMonth)} tone="up" />
+          <Stat label="Receitas" value={fmtMoney(gainMonth + inMonth - passMonth)} tone="up" />
           <Stat label="Gastos" value={fmtMoney(outMonth + fixedMonth + dueMonth)} tone="down" />
           <Stat label="Saldo" value={fmtMoney(balanceMonth)} tone={balanceMonth >= 0 ? 'up' : 'down'} />
         </div>
@@ -147,6 +162,7 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
           <span>Avulsos: {fmtMoney(outMonth)}</span>
           <span>Fixos: {fmtMoney(fixedMonth)}</span>
           <span>Parcelas: {fmtMoney(dueMonth)}</span>
+          {passMonth > 0 && <span className="text-amber-400/80">Passe: {fmtMoney(passMonth)}</span>}
         </div>
       </Card>
 

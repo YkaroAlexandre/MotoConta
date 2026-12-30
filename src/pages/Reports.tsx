@@ -47,6 +47,7 @@ export default function Reports() {
   const entries = useLiveQuery(() => db.entries.toArray(), []) ?? []
   const installments = useLiveQuery(() => db.installments.toArray(), []) ?? []
   const fixed = useLiveQuery(() => db.fixed.toArray(), []) ?? []
+  const passes = useLiveQuery(() => db.passes.toArray(), []) ?? []
 
   const fixedActiveTotal = sum(
     fixed.filter((f) => f.active),
@@ -67,11 +68,15 @@ export default function Reports() {
       wkEntries.filter((e) => e.type === 'out'),
       (e) => e.amount,
     )
+    const passWk = sum(
+      passes.filter((p) => weekStartOf(p.date) === wk),
+      (p) => p.amount,
+    )
     return {
       label: dateLabel(wk),
-      ganhos: gain + ins,
+      ganhos: gain + ins - passWk,
       gastos: outs,
-      saldo: gain + ins - outs,
+      saldo: gain + ins - passWk - outs,
       km,
       perKm: km > 0 ? gain / km : 0,
     }
@@ -100,8 +105,18 @@ export default function Reports() {
       installments.filter((i) => isDueInMonth(i.firstDue, i.count, mk)),
       (i) => installmentAmount(i),
     )
+    const passMk = sum(
+      passes.filter((p) => p.date.startsWith(mk)),
+      (p) => p.amount,
+    )
     const gastos = outs + fixedActiveTotal + due
-    return { label: monthLabel(mk), ganhos: gain + ins, gastos, saldo: gain + ins - gastos, km }
+    return {
+      label: monthLabel(mk),
+      ganhos: gain + ins - passMk,
+      gastos,
+      saldo: gain + ins - passMk - gastos,
+      km,
+    }
   })
 
   const mGanhos = sum(months, (m) => m.ganhos)
@@ -214,8 +229,8 @@ export default function Reports() {
               </ComposedChart>
             </ResponsiveContainer>
             <p className="mt-2 text-[11px] text-slate-600">
-              * Gastos mensais incluem lançamentos avulsos, parcelas que vencem no mês e o valor atual dos gastos
-              fixos.
+              * Ganhos já estão líquidos do passe da plataforma. Gastos mensais incluem lançamentos avulsos,
+              parcelas que vencem no mês e o valor atual dos gastos fixos.
             </p>
           </Card>
         </>
