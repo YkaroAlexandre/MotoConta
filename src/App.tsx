@@ -140,22 +140,24 @@ export default function App() {
       </main>
 
       <nav
-        className="fixed bottom-0 left-1/2 z-10 w-full max-w-md -translate-x-1/2 border-t border-slate-800 bg-slate-950/95 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-800 bg-slate-950/95 backdrop-blur"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="grid grid-cols-6">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => nav(t.id)}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${
-                page === t.id ? 'text-emerald-400' : 'text-slate-500'
-              }`}
-            >
-              <span className="text-lg leading-none">{t.icon}</span>
-              {t.label}
-            </button>
-          ))}
+        <div className="mx-auto max-w-md px-4">
+          <div className="grid grid-cols-6">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => nav(t.id)}
+                className={`flex min-w-0 flex-col items-center gap-0.25 overflow-hidden py-2 text-[10px] font-medium max-[350px]:text-[9px] ${
+                  page === t.id ? 'text-emerald-400' : 'text-slate-500'
+                }`}
+              >
+                <span className="text-lg leading-none">{t.icon}</span>
+                <span className="w-full text-center leading-tight whitespace-nowrap">{t.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </nav>
     </div>
