@@ -19,7 +19,7 @@ funciona **sem internet** e os dados ficam salvos **no próprio aparelho**
   e veja quanto REALMENTE sobra por km rodado
 - 🎫 **Passe por valor** — campo opcional em cada rodada (em R$ ou % do ganho): o app desconta
   o passe dos ganhos no painel, nos relatórios e no saldo
-- 💰 **Quanto guardar dos ganhos** — o painel calcula, a partir dos km rodados no mês, quanto apartar
+- 💰 **Quanto guardar dos ganhos** — o painel calcula, a partir dos km rodados **no dia**, quanto apartar
   para combustível e manutenção (e quanto sobra de lucro real); cada rodada também mostra a reserva
 - ⬇️ **Backup** — exporta e restaura todos os dados em um arquivo JSON
 - 🌗 **Tema claro e escuro** — alterne no botão de sol/lua do topo (a preferência fica salva no aparelho)

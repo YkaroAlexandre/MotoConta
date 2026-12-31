@@ -72,14 +72,14 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   )
   const balanceMonth = gainMonth + inMonth - runPassMonth - outMonth - fixedMonth - dueMonth
 
-  // ----- Quanto guardar dos ganhos (combustível + manutenção das rodadas) -----
+  // ----- Quanto guardar hoje (combustível + manutenção das rodadas do dia) -----
   const fuelPerKm = fuelCostPerKm(cfg?.fuelPrice ?? 0, cfg?.kmPerLiter ?? 0)
   const maintPerKm = cfg?.maintenancePerKm ?? 0
-  const fuelMonth = kmMonth * fuelPerKm
-  const maintMonth = kmMonth * maintPerKm
-  const reserveMonth = fuelMonth + maintMonth
-  const realProfitMonth = gainMonth - runPassMonth - reserveMonth
-  const reservePer100 = gainMonth > 0 ? (reserveMonth / gainMonth) * 100 : 0
+  const fuelToday = kmToday * fuelPerKm
+  const maintToday = kmToday * maintPerKm
+  const reserveToday = fuelToday + maintToday
+  const realProfitToday = gainToday - runPassToday - reserveToday
+  const reservePer100 = gainToday > 0 ? (reserveToday / gainToday) * 100 : 0
 
   // ----- Saldo total -----
   const paidInstallments = sum(installments, (i) => i.paidCount * installmentAmount(i))
@@ -162,10 +162,10 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
         </div>
       </Card>
 
-      {(costPerKm > 0 || kmMonth > 0) && (
+      {(costPerKm > 0 || kmToday > 0) && (
         <Card className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-300">💰 Quanto guardar dos ganhos</h2>
+            <h2 className="text-sm font-bold text-slate-300">💰 Quanto guardar hoje</h2>
             {reservePer100 > 0 && (
               <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
                 a cada R$ 100, guarde R$ {fmtNum(reservePer100, 0)}
@@ -181,20 +181,24 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
                 Configurar →
               </button>
             </div>
+          ) : kmToday <= 0 ? (
+            <div className="text-xs text-slate-500">
+              Sem rodadas hoje — assim que lançar o primeiro km do dia, aparece aqui quanto guardar.
+            </div>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <Stat label="⛽ Combustível" value={fmtMoney(fuelMonth)} />
-                <Stat label="🔧 Manutenção" value={fmtMoney(maintMonth)} />
+                <Stat label="⛽ Combustível" value={fmtMoney(fuelToday)} />
+                <Stat label="🔧 Manutenção" value={fmtMoney(maintToday)} />
               </div>
               <div className="flex items-center justify-between gap-2 border-t border-slate-800 pt-2 text-xs">
-                <span className="text-slate-400">Total a guardar em {monthLabel(month)}</span>
-                <span className="text-sm font-bold text-amber-400">{fmtMoney(reserveMonth)}</span>
+                <span className="text-slate-400">Total a guardar hoje</span>
+                <span className="text-sm font-bold text-amber-400">{fmtMoney(reserveToday)}</span>
               </div>
               <div className="text-[11px] text-slate-500">
-                Das suas rodadas, já descontado o passe, sobra{' '}
-                <b className={realProfitMonth >= 0 ? 'text-emerald-400' : 'text-red-400'}>
-                  {fmtMoney(realProfitMonth)}
+                Já descontando o passe e a reserva de hoje, sobra{' '}
+                <b className={realProfitToday >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                  {fmtMoney(realProfitToday)}
                 </b>{' '}
                 de lucro real no bolso.
               </div>
