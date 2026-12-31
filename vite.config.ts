@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  // No GitHub Actions o site é publicado em /MotoConta/ (GitHub Pages);
+  // localmente (dev/preview) continua na raiz.
+  base: process.env.GITHUB_ACTIONS ? '/MotoConta/' : '/',
   server: { host: true },
   plugins: [
     react(),
