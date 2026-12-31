@@ -16,6 +16,8 @@ class MotoDB extends Dexie {
   installments!: Table<Installment, number>
   fixed!: Table<FixedExpense, number>
   fixedPayments!: Table<FixedPayment, number>
+  // Poupança: a tela foi removida do app, mas as tabelas continuam no banco
+  // para não perder dados de quem já usava (e backups antigos continuarem íntegros)
   savings!: Table<SavingsGoal, number>
   savingsMoves!: Table<SavingsMove, number>
   meta!: Table<{ key: string; value: unknown }, string>

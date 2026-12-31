@@ -22,7 +22,6 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   const installments = useLiveQuery(() => db.installments.toArray(), []) ?? []
   const fixed = useLiveQuery(() => db.fixed.toArray(), []) ?? []
   const fixedPayments = useLiveQuery(() => db.fixedPayments.toArray(), []) ?? []
-  const savingsMoves = useLiveQuery(() => db.savingsMoves.toArray(), []) ?? []
   const cfg = useLiveQuery(getConfig)
 
   const today = todayKey()
@@ -83,7 +82,6 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
   const reservePer100 = gainMonth > 0 ? (reserveMonth / gainMonth) * 100 : 0
 
   // ----- Saldo total -----
-  const totalSaved = sum(savingsMoves, (m) => (m.type === 'in' ? m.amount : -m.amount))
   const paidInstallments = sum(installments, (i) => i.paidCount * installmentAmount(i))
   const paidFixed = sum(fixedPayments, (p) => p.amount)
   const totalBalance =
@@ -212,11 +210,6 @@ export default function Dashboard({ nav }: { nav: (p: Page) => void }) {
             {fmtMoney(totalBalance)}
           </div>
           <div className="text-[11px] text-slate-600">tudo que entrou e saiu até aqui</div>
-          {totalSaved > 0 && (
-            <button onClick={() => nav('savings')} className="mt-1 text-[11px] font-semibold text-emerald-400/90">
-              🏦 {fmtMoney(totalSaved)} guardados em objetivos →
-            </button>
-          )}
         </div>
         <button onClick={() => nav('reports')} className="shrink-0 text-sm font-semibold text-emerald-400">
           relatórios →

@@ -42,6 +42,7 @@ export default function Settings({ theme, onSelectTheme }: { theme: Theme; onSel
       installments: await db.installments.toArray(),
       fixed: await db.fixed.toArray(),
       fixedPayments: await db.fixedPayments.toArray(),
+      // legado: a tela de poupança saiu do app, mas o backup preserva os dados antigos
       savings: await db.savings.toArray(),
       savingsMoves: await db.savingsMoves.toArray(),
       meta: await db.meta.toArray(),

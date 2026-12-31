@@ -13,7 +13,6 @@ funciona **sem internet** e os dados ficam salvos **no próprio aparelho**
   botão "Pagar parcela" e "Quitar"
 - 🏦 **Financiamentos** — mesmo controle das parcelas, separado do cartão
 - 📌 **Gastos fixos** — aluguel, plano de celular, seguro… repetem todo mês e você marca o que já pagou
-- 🏦 **Valores guardados** — crie objetivos (reserva de emergência, investimento, moto nova) com meta em R$, registre aportes e retiradas com histórico
 - 📊 **Relatórios** — escolha o mês (navegue entre eles) ou a semana (domingo a sábado, com os 7
   dias) e veja ganhos, gastos, saldo e R$/km, com comparativo de 6 meses
 - 🎯 **Margem real por km** — informe o preço da gasolina e a média km/L da moto (+ manutenção por km)

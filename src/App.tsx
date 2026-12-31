@@ -6,7 +6,6 @@ import Installments from './pages/Installments'
 import More from './pages/More'
 import Reports from './pages/Reports'
 import Runs from './pages/Runs'
-import Savings from './pages/Savings'
 import Settings from './pages/Settings'
 import { MoonIcon, SunIcon } from './icons'
 import { applyTheme, getTheme, type Theme } from './theme'
@@ -20,7 +19,6 @@ export type Page =
   | 'fixed'
   | 'reports'
   | 'settings'
-  | 'savings'
 
 export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -33,7 +31,6 @@ const TABS: { id: Page; label: string; icon: string }[] = [
   { id: 'entries', label: 'Extrato', icon: '💸' },
   { id: 'installments', label: 'Parcelas', icon: '💳' },
   { id: 'fixed', label: 'Fixos', icon: '📌' },
-  { id: 'savings', label: 'Poupança', icon: '🏦' },
 ]
 
 const SUB_TITLES: Partial<Record<Page, string>> = {
@@ -120,7 +117,6 @@ export default function App() {
         {page === 'entries' && <Entries />}
         {page === 'installments' && <Installments />}
         {page === 'fixed' && <FixedExpenses />}
-        {page === 'savings' && <Savings />}
         {page === 'reports' && <Reports />}
         {page === 'settings' && <Settings theme={theme} onSelectTheme={selectTheme} />}
         {page === 'more' && (
@@ -144,7 +140,7 @@ export default function App() {
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="mx-auto max-w-md px-4">
-          <div className="grid grid-cols-6">
+          <div className="grid grid-cols-5">
             {TABS.map((t) => (
               <button
                 key={t.id}
