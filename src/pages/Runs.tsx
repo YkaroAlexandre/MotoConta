@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getConfig } from '../db'
 import type { Run } from '../types'
@@ -24,10 +24,20 @@ export default function Runs() {
   const [gain, setGain] = useState('')
   const [kmStart, setKmStart] = useState('')
   const [kmEnd, setKmEnd] = useState('')
+  const [kmStartTouched, setKmStartTouched] = useState(false)
   const [passValue, setPassValue] = useState('')
   const [passMode, setPassMode] = useState<'rs' | 'pct'>('rs')
   const [note, setNote] = useState('')
   const [editId, setEditId] = useState<number | null>(null)
+
+  // Km final da rodada mais recente (rodadas já vêm ordenadas por data desc):
+  // vira o km inicial da próxima rodada automaticamente.
+  const lastKmEnd = runs.find((r) => r.kmEnd != null)?.kmEnd ?? null
+  useEffect(() => {
+    if (editId == null && !kmStartTouched && kmStart === '' && lastKmEnd != null) {
+      setKmStart(String(lastKmEnd))
+    }
+  }, [editId, kmStartTouched, kmStart, lastKmEnd])
 
   const kmStartV = kmStart.trim() === '' ? undefined : parseMoney(kmStart)
   const kmEndV = kmEnd.trim() === '' ? undefined : parseMoney(kmEnd)
@@ -44,6 +54,7 @@ export default function Runs() {
     setGain('')
     setKmStart('')
     setKmEnd('')
+    setKmStartTouched(false)
     setPassValue('')
     setPassMode('rs')
     setNote('')
@@ -63,7 +74,19 @@ export default function Runs() {
     }
     if (editId != null) await db.runs.update(editId, data)
     else await db.runs.add(data)
-    reset()
+    if (editId == null && kmEndV != null) {
+      // Nova rodada: o km final salvo vira o km inicial da próxima
+      setDate(todayKey())
+      setGain('')
+      setKmStart(String(kmEndV))
+      setKmEnd('')
+      setKmStartTouched(false)
+      setPassValue('')
+      setPassMode('rs')
+      setNote('')
+    } else {
+      reset()
+    }
   }
 
   const startEdit = (r: Run) => {
@@ -115,7 +138,10 @@ export default function Runs() {
               min="0"
               placeholder="ex.: 45210"
               value={kmStart}
-              onChange={(e) => setKmStart(e.target.value)}
+              onChange={(e) => {
+                setKmStart(e.target.value)
+                setKmStartTouched(true)
+              }}
             />
           </Field>
           <Field label="Km final (odômetro)">
@@ -129,6 +155,12 @@ export default function Runs() {
             />
           </Field>
         </div>
+
+        {editId == null && lastKmEnd != null && (
+          <div className="-mt-1 text-[11px] text-slate-600">
+            Km inicial preenchido com o odômetro da última rodada ({fmtNum(lastKmEnd, 0)}). Ajuste se necessário.
+          </div>
+        )}
 
         <div>
           <span className="mb-1 block text-xs font-medium text-slate-400">Passe por valor (opcional)</span>
